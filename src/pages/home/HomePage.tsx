@@ -57,6 +57,7 @@ const stickerSignature = (arr: StickerItem[]) =>
   );
 
 export default function HomePage() {
+  // 튜토리얼 API 연동 후 변경
   const [tutorialOpen, setTutorialOpen] = useState(true);
 
   const navigate = useNavigate();
