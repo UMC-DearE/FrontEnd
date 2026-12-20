@@ -9,12 +9,14 @@ type NavItemProps = {
   to: string;
   label: string;
   Icon: ({ className, active }: { className?: string; active?: boolean }) => JSX.Element;
+  tutorialTarget?: string;
 };
 
-function NavItem({ to, label, Icon }: NavItemProps) {
+function NavItem({ to, label, Icon, tutorialTarget }: NavItemProps) {
   return (
     <NavLink
       to={to}
+      data-tutorial-target={tutorialTarget}
       className={({ isActive }) =>
         `flex-1 flex flex-col items-center gap-2 ${isActive ? 'text-primary' : 'text-[#CACBD1]'}`
       }
@@ -44,7 +46,7 @@ export default function BottomNav() {
       <div className="flex h-full items-start pt-4 px-5 justify-between">
         <NavItem to="/" label="홈" Icon={HomeIcon} />
         <NavItem to="/letter" label="편지함" Icon={LetterIcon} />
-        <NavItem to="/report" label="리포트" Icon={ReportIcon} />
+        <NavItem to="/report" label="리포트" Icon={ReportIcon} tutorialTarget="report" />
         <NavItem to="/my" label="MY" Icon={MyIcon} />
       </div>
     </nav>

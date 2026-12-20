@@ -40,14 +40,17 @@ export default function LetterCard({
   };
 
   return (
-    <div className="relative mt-5 flex w-full max-w-[440px] min-h-[97px] items-center rounded-[10px] bg-white shadow-[0_0_4px_0_rgba(0,0,0,0.12)]">
+    <div
+      data-tutorial-target="letter-card"
+      className="relative mt-5 flex min-h-[97px] w-full max-w-[440px] items-center rounded-[10px] bg-white shadow-[0_0_4px_0_rgba(0,0,0,0.12)]"
+    >
+      {' '}
       {/* 날짜 뱃지 */}
       <div className="mx-3 flex h-[57px] w-[47px] shrink-0 flex-col items-center justify-center rounded-[10px] bg-[#FF4F18]/10">
         <p className="text-[10px] font-normal text-[#FF5F2F]">{letter?.month ?? ''}</p>
         <p className="text-[15px] font-bold text-[#FF5F2F]">{letter?.day ?? ''}</p>
         <p className="text-[12px] font-medium text-[#FF5F2F]">{letter?.dayOfWeek ?? ''}</p>
       </div>
-
       {/* 편지 내용 */}
       <div className="min-w-0 flex-1 py-4 pr-3">
         {isEmpty ? (
@@ -70,7 +73,6 @@ export default function LetterCard({
           </p>
         )}
       </div>
-
       {/* 핀 버튼 */}
       <button
         type="button"
