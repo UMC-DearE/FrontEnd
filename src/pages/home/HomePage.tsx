@@ -29,6 +29,7 @@ import { useInviteLinkCopy } from '@/hooks/useInviteLinkCopy';
 import { useMyMembership } from '@/hooks/queries/useMyMembership';
 import { useCompleteInviteGuide } from '@/hooks/mutations/useCompleteInviteGuide';
 import { trackHomeStickerAttach } from '@/utils/ga';
+import TutorialCoachmark from '@/components/home/TutorialCoachmark';
 
 const loadImageSize = (src: string) =>
   new Promise<{ w: number; h: number }>((resolve, reject) => {
@@ -56,6 +57,8 @@ const stickerSignature = (arr: StickerItem[]) =>
   );
 
 export default function HomePage() {
+  const [tutorialOpen, setTutorialOpen] = useState(true);
+
   const navigate = useNavigate();
   const { homeBgColor, setHomeBgColor } = useOutletContext<AppLayoutContext>();
   const { data: home, isLoading: homeLoading, isError: homeError } = useHomeQuery();
@@ -615,6 +618,12 @@ export default function HomePage() {
       {showPwaSheet && !showInviteWelcome && !showInviterUnlock && !openSheet && (
         <PwaRecommendSheet onClose={handleClosePwaSheet} />
       )}
+
+      <TutorialCoachmark
+        open={tutorialOpen}
+        letterCount={letterListData?.data.totalElements ?? 0}
+        onClose={() => setTutorialOpen(false)}
+      />
     </div>
   );
 }
