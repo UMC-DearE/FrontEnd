@@ -6,6 +6,7 @@ import ImageAddSection from '@/components/create/ImageAddSection';
 import TextAddSection from '@/components/create/TextAddSection';
 import LoadingSection from '@/components/common/LoadingSection';
 import { BottomButton } from '@/components/common/BottomButton';
+import SampleLetterBanner from '@/components/trial/SampleLetterBanner';
 
 import { postAnalyzeLetter, runOcr } from '@/api/create';
 import { uploadImage } from '@/api/upload';
@@ -126,10 +127,18 @@ export default function LetterCreatePage({ isTrialMode = false }: Props) {
       setFixedAction(null);
       return;
     }
+
     setFixedAction({
       node: (
         <>
           {renderBottomInfo()}
+
+          {isTrialMode && (
+            <div className="mb-[6px]">
+              <SampleLetterBanner onClick={() => navigate('/trial/sample')} />
+            </div>
+          )}
+
           <BottomButton disabled={!isValid} onClick={handleSubmit}>
             완료
           </BottomButton>
@@ -137,6 +146,7 @@ export default function LetterCreatePage({ isTrialMode = false }: Props) {
       ),
       bgColor: '#FFFFFF',
     });
+
     return () => setFixedAction(null);
   }, [mode, isValid, text, images, isLoading, isTrialMode]);
 
@@ -147,16 +157,18 @@ export default function LetterCreatePage({ isTrialMode = false }: Props) {
       ) : (
         <>
           {isTrialMode && (
-            <section className="mb-6">
-              <p className="mb-2 text-xs font-medium text-primary">로그인 없이 바로 체험</p>
+            <section className="mb-3">
+              <p className="mt-[10px] mb-[6px] text-[13px] text-[#FF5F2F] font-medium">
+                로그인 없이 바로 체험
+              </p>
 
-              <h1 className="text-xl font-bold leading-snug text-black">
+              <h1 className="text-[20px] font-bold leading-snug text-primary">
                 받은 편지를 올리면
                 <br />
                 AI가 편지 속 마음을 읽어 줘요
               </h1>
 
-              <p className="mt-2 text-sm text-[#585A5F]">
+              <p className="mt-[6px] text-[14px] text-[#585A5F]">
                 분석 결과를 저장할 때만 로그인이 필요해요
               </p>
             </section>
