@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 
 import AddTypeTabs from '@/components/create/AddModeTabs';
 import ImageAddSection from '@/components/create/ImageAddSection';
@@ -10,12 +9,20 @@ import { BottomButton } from '@/components/common/BottomButton';
 
 import { postAnalyzeLetter, runOcr } from '@/api/create';
 import { uploadImage } from '@/api/upload';
+import { analyzeTrialLetter } from '@/api/trial';
+import { useTrialStore } from '@/stores/trialStore';
+
 import type { AddMode } from '@/types/create';
 import type { AppLayoutContext } from '@/layouts/AppLayout';
+
 import useToast from '@/hooks/useToast';
 import { trackAiAnalysisComplete, trackLetterUploadAttempt } from '@/utils/ga';
 
-export default function LetterCreatePage() {
+type Props = {
+  isTrialMode?: boolean;
+};
+
+export default function LetterCreatePage({ isTrialMode = false }: Props) {
   const [mode, setMode] = useState<AddMode>('IMAGE');
   const [images, setImages] = useState<File[]>([]);
   const [text, setText] = useState('');
@@ -24,23 +31,49 @@ export default function LetterCreatePage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { setFixedAction } = useOutletContext<AppLayoutContext>();
+  const setTrial = useTrialStore((s) => s.setTrial);
 
   const isValid = mode === 'IMAGE' ? images.length > 0 : text.trim().length > 0;
 
   const handleSubmit = async () => {
-    if (!isValid) return;
+    if (!isValid || isLoading) return;
 
     trackLetterUploadAttempt(mode === 'IMAGE' ? 'image' : 'text');
     setIsLoading(true);
 
     try {
+      // 비회원 체험
+      if (isTrialMode) {
+        const { trialToken, ...trialData } = await analyzeTrialLetter({
+          type: mode,
+          content: mode === 'TEXT' ? text : undefined,
+          images: mode === 'IMAGE' ? images : undefined,
+        });
+
+        setTrial(trialToken, trialData);
+
+        trackAiAnalysisComplete('success');
+
+        navigate('/trial/detail', {
+          state: {
+            content: trialData.content,
+            aiResult: {
+              summary: trialData.summary,
+              emotions: trialData.emotions,
+            },
+            images: mode === 'IMAGE' ? images : undefined,
+            imageUrls: trialData.imageUrls,
+            imageIds: trialData.imageIds,
+          },
+        });
+
+        return;
+      }
+
+      // 기존 회원 편지 추가
       let finalContent = text;
       let uploadedImageUrls: string[] | undefined;
       let uploadedImageIds: number[] | undefined;
-
-      if (mode === 'TEXT') {
-        finalContent = text;
-      }
 
       if (mode === 'IMAGE') {
         // 1. 이미지 업로드
@@ -57,8 +90,10 @@ export default function LetterCreatePage() {
       }
 
       // 3. AI 분석
-      const analyzeResponse = await postAnalyzeLetter({ content: finalContent });
-      const aiResult = analyzeResponse;
+      const aiResult = await postAnalyzeLetter({
+        content: finalContent,
+      });
+
       trackAiAnalysisComplete('success');
 
       // 4. 내용 분석 페이지로 이동 (이미지 모드일 경우 업로드된 File 배열을 함께 전달(서버 책임 줄어듦) 혹은 s3에 업로드 된 URL 전달 받아서 띄워도 됨)
@@ -103,7 +138,7 @@ export default function LetterCreatePage() {
       bgColor: '#FFFFFF',
     });
     return () => setFixedAction(null);
-  }, [mode, isValid, text, images, isLoading]);
+  }, [mode, isValid, text, images, isLoading, isTrialMode]);
 
   return (
     <div className="flex flex-col h-full">
@@ -111,6 +146,22 @@ export default function LetterCreatePage() {
         <LoadingSection />
       ) : (
         <>
+          {isTrialMode && (
+            <section className="mb-6">
+              <p className="mb-2 text-xs font-medium text-primary">로그인 없이 바로 체험</p>
+
+              <h1 className="text-xl font-bold leading-snug text-black">
+                받은 편지를 올리면
+                <br />
+                AI가 편지 속 마음을 읽어 줘요
+              </h1>
+
+              <p className="mt-2 text-sm text-[#585A5F]">
+                분석 결과를 저장할 때만 로그인이 필요해요
+              </p>
+            </section>
+          )}
+
           <AddTypeTabs mode={mode} onChange={setMode} />
 
           <div className="flex-1 mt-[24px]">

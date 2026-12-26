@@ -25,11 +25,16 @@ export default function LetterForm({
   onUnknownDateChange,
   onSubmit,
   onContentChange,
+  hideFromSection = false,
+  onTrialSubmit,
+  isSubmitting = false,
 }: LetterFormProps) {
   const [date, setDate] = useState(initialDate);
   const [unknownDate, setUnknownDate] = useState(initialUnknownDate);
 
-  const canProceed = Boolean(from) && (unknownDate || date);
+  const canProceed =
+    !isSubmitting &&
+    (hideFromSection ? Boolean(onTrialSubmit) : Boolean(from) && (unknownDate || Boolean(date)));
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { setFixedAction } = useOutletContext<LayoutContext>();
 
@@ -98,20 +103,36 @@ export default function LetterForm({
   useEffect(() => {
     setFixedAction({
       node: (
-        <BottomButton
-          disabled={!canProceed}
-          onClick={() =>
-            from &&
-            onSubmit({
-              from,
-              date: unknownDate ? null : date,
-              unknownDate,
-              content,
-            })
-          }
-        >
-          {mode === 'edit' ? '수정 완료' : '편지 추가하기'}
-        </BottomButton>
+        <>
+          {hideFromSection && (
+            <p className="mb-4 text-center text-xs font-medium text-[#A1A4AA]">
+              로그인하면 이 편지가 내 편지함에 저장돼요
+            </p>
+          )}
+
+          <BottomButton
+            disabled={!canProceed}
+            onClick={() => {
+              // 비회원 체험
+              if (hideFromSection) {
+                onTrialSubmit?.();
+                return;
+              }
+
+              // 기존 회원 및 로그인 후 체험 편지 저장
+              if (!from) return;
+
+              onSubmit({
+                from,
+                date: unknownDate ? null : date,
+                unknownDate,
+                content,
+              });
+            }}
+          >
+            {mode === 'edit' ? '수정 완료' : '편지 추가하기'}
+          </BottomButton>
+        </>
       ),
       bgColor: '#FFFFFF',
     });
@@ -119,7 +140,18 @@ export default function LetterForm({
     return () => {
       setFixedAction(null);
     };
-  }, [canProceed, from, date, unknownDate, content, mode, onSubmit, setFixedAction]);
+  }, [
+    canProceed,
+    from,
+    date,
+    unknownDate,
+    content,
+    mode,
+    hideFromSection,
+    onTrialSubmit,
+    onSubmit,
+    setFixedAction,
+  ]);
 
   return (
     <div className="flex flex-col pt-1">
@@ -151,100 +183,107 @@ export default function LetterForm({
         </div>
       )}
 
-      <div className="mb-[24px]">
-        <p className="text-base font-semibold text-primary mb-[12px]">누구에게 받은 편지인가요?</p>
+      {/* 누구에게 받은 편지인가요? - hideFromSection 활성화 시 숨김 */}
+      {!hideFromSection && (
+        <div className="mb-[24px]">
+          <p className="text-base font-semibold text-primary mb-[12px]">
+            누구에게 받은 편지인가요?
+          </p>
 
-        <div
-          role="button"
-          onClick={onSelectRecipient}
-          className="w-full h-[45px] border border-[#E7E8EB] rounded-xl px-4 text-sm font-medium flex items-center justify-between cursor-pointer"
-        >
-          {from ? (
-            <FromBadge name={from.name} bgColor={from.bgColor} fontColor={from.fontColor} />
-          ) : (
-            <span className="text-[#C7C7CC]">이름을 생성하거나 선택하세요</span>
-          )}
-          <img src={selectFrom} alt="" className="w-5 h-5" />
-        </div>
-      </div>
-
-      <div className="mb-[24px]">
-        <p className="text-base font-semibold text-primary mb-[12px]">언제 받은 편지인가요?</p>
-
-        <div className="flex items-center gap-4">
           <div
             role="button"
-            tabIndex={unknownDate ? -1 : 0}
-            onClick={openDatePicker}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openDatePicker();
-              }
-            }}
-            className={`
-              relative flex-1 h-[45px]
-              ${unknownDate ? 'cursor-default' : 'cursor-pointer'}
-            `}
+            onClick={onSelectRecipient}
+            className="w-full h-[45px] border border-[#E7E8EB] rounded-xl px-4 text-sm font-medium flex items-center justify-between cursor-pointer"
           >
-            <input
-              ref={dateInputRef}
-              type="date"
-              value={date}
-              onChange={(e) => {
-                const next = e.target.value;
-
-                setDate(next);
-                onDateChange?.(next);
-              }}
-              disabled={unknownDate}
-              className="
-                absolute inset-0
-                z-10
-                w-full h-full
-                opacity-0
-                cursor-pointer
-              "
-            />
-
-            <div
-              className={`
-                pointer-events-none
-                w-full h-[45px]
-                border border-[#E7E8EB]
-                rounded-xl
-                px-4
-                text-sm font-medium
-                flex items-center
-                ${date ? 'text-[#585A5F]' : 'text-[#C7C7CC]'}
-                ${unknownDate ? 'bg-[#F7F8F9]' : 'bg-white'}
-              `}
-            >
-              {date ? formatDatePreview(date) : 'YY-MM-DD'}
-            </div>
+            {from ? (
+              <FromBadge name={from.name} bgColor={from.bgColor} fontColor={from.fontColor} />
+            ) : (
+              <span className="text-[#C7C7CC]">이름을 생성하거나 선택하세요</span>
+            )}
+            <img src={selectFrom} alt="" className="w-5 h-5" />
           </div>
+        </div>
+      )}
 
-          <label className="flex items-center gap-2 text-sm font-medium text-[#585A5F] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={unknownDate}
-              onChange={(e) => {
-                const checked = e.target.checked;
+      {!hideFromSection && (
+        <div className="mb-[24px]">
+          <p className="text-base font-semibold text-primary mb-[12px]">언제 받은 편지인가요?</p>
 
-                setUnknownDate(checked);
-                onUnknownDateChange?.(checked);
-
-                if (checked) {
-                  setDate('');
-                  onDateChange?.('');
+          <div className="flex items-center gap-4">
+            <div
+              role="button"
+              tabIndex={unknownDate ? -1 : 0}
+              onClick={openDatePicker}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openDatePicker();
                 }
               }}
-              className="checkbox-accent checkbox-custom"
-            />
-            날짜 모름
-          </label>
+              className={`
+                relative flex-1 h-[45px]
+                ${unknownDate ? 'cursor-default' : 'cursor-pointer'}
+              `}
+            >
+              <input
+                ref={dateInputRef}
+                type="date"
+                value={date}
+                onChange={(e) => {
+                  const next = e.target.value;
+
+                  setDate(next);
+                  onDateChange?.(next);
+                }}
+                disabled={unknownDate}
+                className="
+                  absolute inset-0
+                  z-10
+                  w-full h-full
+                  opacity-0
+                  cursor-pointer
+                "
+              />
+
+              <div
+                className={`
+                  pointer-events-none
+                  w-full h-[45px]
+                  border border-[#E7E8EB]
+                  rounded-xl
+                  px-4
+                  text-sm font-medium
+                  flex items-center
+                  ${date ? 'text-[#585A5F]' : 'text-[#C7C7CC]'}
+                  ${unknownDate ? 'bg-[#F7F8F9]' : 'bg-white'}
+                `}
+              >
+                {date ? formatDatePreview(date) : 'YY-MM-DD'}
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-sm font-medium text-[#585A5F] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={unknownDate}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+
+                  setUnknownDate(checked);
+                  onUnknownDateChange?.(checked);
+
+                  if (checked) {
+                    setDate('');
+                    onDateChange?.('');
+                  }
+                }}
+                className="checkbox-accent checkbox-custom"
+              />
+              날짜 모름
+            </label>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mb-[24px]">
         <p className="text-base font-semibold text-primary mb-[12px]">한 줄 요약</p>

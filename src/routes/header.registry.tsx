@@ -13,6 +13,7 @@ const MyStyleHeader = lazy(() => import('@/components/header/MyStyleHeader'));
 const LetterDetailHeader = lazy(() => import('@/components/header/LetterDetailHeader'));
 const EditLetterHeader = lazy(() => import('@/components/header/EditLetterHeader'));
 const LetterSelectHeader = lazy(() => import('@/components/header/LetterSelectHeader'));
+const TrialHeader = lazy(() => import('@/components/header/TrialHeader'));
 
 export type HeaderRenderContext = {
   title?: string;
@@ -36,6 +37,7 @@ export const HEADER_REGISTRY: Record<
   LETTER_DETAIL: () => <LetterDetailHeader />,
   EDIT_LETTER: () => <EditLetterHeader />,
   LETTER_SELECT: () => <LetterSelectHeader />,
+  TRIAL: () => <TrialHeader />,
 
   NONE: null,
 };

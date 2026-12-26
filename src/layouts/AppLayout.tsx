@@ -48,6 +48,7 @@ export function AppLayout() {
     pathname.startsWith('/my/from') ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/invite') ||
+    pathname.startsWith('/trial') ||
     isLetterDetail ||
     pathname.startsWith('/create');
 
@@ -55,7 +56,13 @@ export function AppLayout() {
 
   const bgClass = matched?.bg === 'white' ? 'bg-[#FFFFFF]' : 'bg-[#F7F8F9]';
 
-  const NO_MAIN_PADDING_PATHS = ['/my', '/my/account', '/letterbox', '/create/detail'];
+  const NO_MAIN_PADDING_PATHS = [
+    '/my',
+    '/my/account',
+    '/letterbox',
+    '/create/detail',
+    '/trial/detail',
+  ];
   const noMainPadding =
     NO_MAIN_PADDING_PATHS.includes(pathname) ||
     (pathname.startsWith('/letter/') && pathname.endsWith('/edit'));

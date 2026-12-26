@@ -24,4 +24,8 @@ export interface LetterFormProps {
   onContentChange?: (value: string) => void;
 
   onCancel?: () => void; // edit일 때만 사용
+
+  hideFromSection?: boolean; // 비회원 체험 모드에서 From/날짜 입력 숨김
+  onTrialSubmit?: () => void;
+  isSubmitting?: boolean;
 }
