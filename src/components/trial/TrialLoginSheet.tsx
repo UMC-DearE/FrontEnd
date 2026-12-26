@@ -32,15 +32,15 @@ export default function TrialLoginSheet({ open, onClose }: Props) {
 
   return (
     <BottomSheet open={open} onClose={onClose} className="!pb-6">
-      <div className="w-full px-4 pt-6">
+      <div className="w-full px-4 pt-6 pb-6">
         <div className="mb-6 text-center">
-          <h2 className="text-lg font-bold leading-snug text-black">
+          <h2 className="text-[18px] font-bold leading-snug text-primary">
             편지를 저장하려면
             <br />
             로그인이 필요해요
           </h2>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#585A5F]">
+          <p className="mt-2 text-sm leading-relaxed text-[#585A5F] font-medium">
             3초면 끝나요. 지금 분석한 내용은
             <br />
             로그인 후 그대로 이어서 저장돼요.
@@ -65,7 +65,7 @@ export default function TrialLoginSheet({ open, onClose }: Props) {
           type="button"
           onClick={onClose}
           disabled={isLoading}
-          className="mt-5 w-full text-center text-xs text-[#A1A4AA] underline"
+          className="mt-5 w-full text-center text-[13px] font-medium text-[#A1A4AA] underline"
         >
           나중에 할게요
         </button>

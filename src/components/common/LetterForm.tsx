@@ -105,7 +105,7 @@ export default function LetterForm({
       node: (
         <>
           {hideFromSection && (
-            <p className="mb-4 text-center text-xs font-medium text-[#A1A4AA]">
+            <p className="mb-4 text-center text-xs font-normal text-[#A1A4AA]">
               로그인하면 이 편지가 내 편지함에 저장돼요
             </p>
           )}
@@ -183,7 +183,7 @@ export default function LetterForm({
         </div>
       )}
 
-      {/* 누구에게 받은 편지인가요? - hideFromSection 활성화 시 숨김 */}
+      {/* hideFromSection 활성화 시 숨김 */}
       {!hideFromSection && (
         <div className="mb-[24px]">
           <p className="text-base font-semibold text-primary mb-[12px]">

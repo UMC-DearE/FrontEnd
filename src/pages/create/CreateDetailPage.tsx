@@ -12,6 +12,7 @@ import { claimTrialLetter } from '@/api/trial';
 import { useTrialStore } from '@/stores/trialStore';
 import { useAuthStore } from '@/stores/authStore';
 import { trackLetterSaveComplete } from '@/utils/ga';
+import BannerDot from '@/assets/create/banner-dot.svg';
 
 type LocationState =
   | (CreateResultPayload & {
@@ -250,13 +251,14 @@ export default function CreateDetailPage({ isTrialMode = false }: Props) {
       <div
         className="flex-1 px-4"
         style={{
-          marginTop: 'calc(78px + min(env(safe-area-inset-top, 0px), 32px) + 20px)',
+          marginTop: 'calc(78px + min(env(safe-area-inset-top, 0px), 32px) + 24px)',
         }}
       >
         {isCurrentlyTrial && (
-          <div className="mb-6 p-4 bg-[#FFF3E0] border border-[#FFE0B2] rounded-lg">
-            <p className="text-sm text-[#E65100] font-medium">
-              • 체험 중이에요 · 저장하려면 로그인이 필요해요
+          <div className="mb-6 px-[14px] py-[10px] bg-[#FFF0EA] border border-[#FFE0B2] rounded-lg flex items-center gap-2">
+            <img src={BannerDot} alt="" className="h-[6px] w-[6px] shrink-0" />
+            <p className="text-[13px] text-[#FF5F2F] font-medium">
+              체험 중이에요 · 저장하려면 로그인이 필요해요
             </p>
           </div>
         )}
