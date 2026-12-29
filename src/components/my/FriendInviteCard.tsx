@@ -6,6 +6,7 @@ interface FriendInviteCardProps {
   joinedCount?: number;
   isError?: boolean;
   onCopy: () => void;
+  onShareKakao: () => void;
 }
 
 export default function FriendInviteCard({
@@ -13,6 +14,7 @@ export default function FriendInviteCard({
   joinedCount = 0,
   isError = false,
   onCopy,
+  onShareKakao,
 }: FriendInviteCardProps) {
   const displayUrl = inviteUrl?.replace(/^https?:\/\//, '');
   const emptyText = isError ? '초대 링크를 불러오지 못했어요' : '초대 링크를 준비하고 있어요';
@@ -43,6 +45,7 @@ export default function FriendInviteCard({
       <button
         type="button"
         disabled={!inviteUrl}
+        onClick={onShareKakao}
         className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[12px] bg-[#FEE500] text-[15px] font-medium text-[#141517] disabled:cursor-default"
       >
         <img src={kakaoTalkIcon} alt="" />
