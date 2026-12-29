@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { trackTutorialBegin, trackTutorialStep } from '@/utils/ga';
 
 type TutorialStep = 1 | 2 | 3;
 
@@ -10,9 +11,8 @@ type TargetRect = {
 };
 
 interface TutorialCoachmarkProps {
-  open: boolean;
-  letterCount: number;
-  onClose: () => void;
+  onComplete: () => void;
+  onSkip: (step: number) => void;
 }
 
 const STEPS = {
@@ -63,13 +63,19 @@ function getSpotlightRect(step: TutorialStep, rect: DOMRect): TargetRect {
   };
 }
 
-export default function TutorialCoachmark({ open, letterCount, onClose }: TutorialCoachmarkProps) {
+export default function TutorialCoachmark({ onComplete, onSkip }: TutorialCoachmarkProps) {
   const [step, setStep] = useState<TutorialStep>(1);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    trackTutorialBegin();
+  }, []);
 
+  useEffect(() => {
+    trackTutorialStep(step);
+  }, [step]);
+
+  useEffect(() => {
     const updateTargetRect = () => {
       const targetName = STEPS[step].target;
       const element = document.querySelector<HTMLElement>(`[data-tutorial-target="${targetName}"]`);
@@ -91,26 +97,17 @@ export default function TutorialCoachmark({ open, letterCount, onClose }: Tutori
       window.removeEventListener('resize', updateTargetRect);
       window.removeEventListener('scroll', updateTargetRect, true);
     };
-  }, [open, step]);
-
-  if (!open) return null;
+  }, [step]);
 
   const currentStep = STEPS[step];
   const isLastStep = step === 3;
-  const reportLetterCount = Math.min(Math.max(letterCount, 0), 3);
-  const reportProgress = `${(reportLetterCount / 3) * 100}%`;
   const appWidth = Math.min(window.innerWidth, APP_MAX_WIDTH);
   const appLeft = (window.innerWidth - appWidth) / 2;
   const appRight = appLeft + appWidth;
 
-  const handleClose = () => {
-    setStep(1);
-    onClose();
-  };
-
   const handleNext = () => {
     if (isLastStep) {
-      handleClose();
+      onComplete();
       return;
     }
 
@@ -154,7 +151,7 @@ export default function TutorialCoachmark({ open, letterCount, onClose }: Tutori
 
       <button
         type="button"
-        onClick={handleClose}
+        onClick={() => onSkip(step)}
         className="fixed top-10 z-[1] cursor-pointer text-[14px] leading-[1.4] font-medium tracking-[-0.02em] text-white"
         style={{ left: appRight - 20 - 51 }}
       >
@@ -180,20 +177,6 @@ export default function TutorialCoachmark({ open, letterCount, onClose }: Tutori
           <p className="w-full text-[13px] leading-[1.5] font-medium tracking-[-0.02em] text-[#585A5F]">
             {currentStep.description}
           </p>
-
-          {step === 3 && (
-            <div className="flex w-full flex-col gap-1.5 pt-2">
-              <div className="h-1.5 w-full overflow-hidden rounded-[3px] bg-[#F0F1F3]">
-                <div
-                  className="h-full rounded-[3px] bg-[#FF5F2F]"
-                  style={{ width: reportProgress }}
-                />
-              </div>
-              <p className="text-[12px] leading-[1.4] font-medium tracking-[-0.02em] text-[#A1A4AA]">
-                지금 {reportLetterCount} / 3통
-              </p>
-            </div>
-          )}
 
           <div className="flex w-full items-center justify-between pt-2">
             <div className="flex items-center gap-1" aria-hidden="true">

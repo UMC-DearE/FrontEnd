@@ -28,7 +28,10 @@ import PwaRecommendSheet from '@/components/pwa/PwaRecommendSheet';
 import { useInviteLinkCopy } from '@/hooks/useInviteLinkCopy';
 import { useMyMembership } from '@/hooks/queries/useMyMembership';
 import { useCompleteInviteGuide } from '@/hooks/mutations/useCompleteInviteGuide';
-import { trackHomeStickerAttach } from '@/utils/ga';
+import { useMeQuery } from '@/hooks/queries/useMeQuery';
+import { useCompleteTutorial } from '@/hooks/mutations/useCompleteTutorial';
+import { trackHomeStickerAttach, trackTutorialComplete, trackTutorialSkip } from '@/utils/ga';
+import { hasSeenTutorial } from '@/utils/tutorialSeen';
 import TutorialCoachmark from '@/components/home/TutorialCoachmark';
 
 const loadImageSize = (src: string) =>
@@ -57,9 +60,6 @@ const stickerSignature = (arr: StickerItem[]) =>
   );
 
 export default function HomePage() {
-  // 튜토리얼 API 연동 후 변경
-  const [tutorialOpen, setTutorialOpen] = useState(true);
-
   const navigate = useNavigate();
   const { homeBgColor, setHomeBgColor } = useOutletContext<AppLayoutContext>();
   const { data: home, isLoading: homeLoading, isError: homeError } = useHomeQuery();
@@ -139,9 +139,17 @@ export default function HomePage() {
   const inviteGuideConsumed = useRef(false);
   const completeInviteGuideMutation = useCompleteInviteGuide();
 
+  const { data: me, isLoading: isMeLoading } = useMeQuery();
+  const completeTutorialMutation = useCompleteTutorial();
+
+  const tutorialOpen = me?.tutorialDoneAt === null && !hasSeenTutorial(me.userId) && !openSheet;
+  const isTutorialFirst = isMeLoading || tutorialOpen;
+
   // 초대받은 신규 가입자: 홈 진입 즉시 환영 시트
   const showInviteWelcome =
-    !inviteGuideDismissed && (invitedSignup || !!home?.setting.showDecorationUnlockGuide);
+    !isTutorialFirst &&
+    !inviteGuideDismissed &&
+    (invitedSignup || !!home?.setting.showDecorationUnlockGuide);
 
   // 초대한 기존 가입자: 홈 꾸미기 진입 시 해제 안내 시트
   const showInviterUnlock = !inviteGuideDismissed && inviterGuideOpen;
@@ -160,6 +168,16 @@ export default function HomePage() {
     // 새로고침, 뒤로가기로 다시 뜨지 않도록 라우터 state 소비 후 제거
     navigate('.', { replace: true, state: null });
   }, [showInviteWelcome, navigate]);
+
+  const handleTutorialComplete = () => {
+    trackTutorialComplete();
+    completeTutorialMutation.mutate();
+  };
+
+  const handleTutorialSkip = (step: number) => {
+    trackTutorialSkip(step);
+    completeTutorialMutation.mutate();
+  };
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   // 스티커 이동 범위 제한
@@ -616,15 +634,15 @@ export default function HomePage() {
           <AddLetterButton />
         </div>
       )}
-      {showPwaSheet && !showInviteWelcome && !showInviterUnlock && !openSheet && (
-        <PwaRecommendSheet onClose={handleClosePwaSheet} />
-      )}
+      {showPwaSheet &&
+        !isTutorialFirst &&
+        !showInviteWelcome &&
+        !showInviterUnlock &&
+        !openSheet && <PwaRecommendSheet onClose={handleClosePwaSheet} />}
 
-      <TutorialCoachmark
-        open={tutorialOpen}
-        letterCount={letterListData?.data.totalElements ?? 0}
-        onClose={() => setTutorialOpen(false)}
-      />
+      {tutorialOpen && (
+        <TutorialCoachmark onComplete={handleTutorialComplete} onSkip={handleTutorialSkip} />
+      )}
     </div>
   );
 }
