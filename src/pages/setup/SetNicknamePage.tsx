@@ -6,7 +6,7 @@ import { BottomButton } from '@/components/common/BottomButton';
 import { postSignup } from '@/api/authSignup';
 import { useAuthStore } from '@/stores/authStore';
 import { clearPendingInviteCode, readPendingInviteCode } from '@/utils/inviteCode';
-import { trackSignUp } from '@/utils/ga';
+import { trackInviteSignup, trackSignUp } from '@/utils/ga';
 
 const NICKNAME_REGEX = /^[A-Za-z0-9가-힣ㄱ-ㅎㅏ-ㅣ ]+$/;
 
@@ -73,6 +73,7 @@ const SetNamePage = () => {
       clearPendingInviteCode();
 
       trackSignUp(invitedSignup ? 'invite' : 'organic');
+      if (invitedSignup) trackInviteSignup();
 
       navigate('/', { replace: true, state: invitedSignup ? { invitedSignup: true } : null });
     } catch (e) {

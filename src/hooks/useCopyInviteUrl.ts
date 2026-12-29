@@ -2,12 +2,14 @@
 import { buildInviteShareText } from '@/constants/invite';
 import { copyToClipboard } from '@/utils/clipboard';
 import useToast from '@/hooks/useToast';
+import { trackInviteShare } from '@/utils/ga';
 
 export function useCopyInviteUrl() {
   const toast = useToast();
 
   return async (url: string) => {
     const copied = await copyToClipboard(buildInviteShareText(url));
+    if (copied) trackInviteShare('copy');
     toast.show(copied ? '초대 링크를 복사했어요' : '초대 링크 복사에 실패했어요');
   };
 }

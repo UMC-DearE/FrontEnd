@@ -53,6 +53,20 @@ function trackEvent(name: string, params: Record<string, string | number>) {
   window.gtag?.('event', name, params);
 }
 
+export type InviteShareMethod = 'copy' | 'kakao';
+
+export function trackInviteShare(method: InviteShareMethod) {
+  trackEvent('invite_share', { method });
+}
+
+export function trackInviteLinkOpen() {
+  trackEvent('invite_link_open', {});
+}
+
+export function trackInviteSignup() {
+  trackEvent('invite_signup', {});
+}
+
 export type UploadType = 'image' | 'text';
 
 export function trackLetterUploadAttempt(uploadType: UploadType) {

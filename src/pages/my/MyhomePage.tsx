@@ -17,6 +17,7 @@ import { useMeQuery } from '@/hooks/queries/useMeQuery';
 import { useMyInvite } from '@/hooks/queries/useMyInvite';
 import { useCopyInviteUrl } from '@/hooks/useCopyInviteUrl';
 import { withInviteUtm } from '@/utils/inviteUrl';
+import { trackInviteShare } from '@/utils/ga';
 import { loadKakaoSdk, shareInviteToKakao } from '@/utils/kakaoShare';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_DIxexnX';
@@ -91,7 +92,11 @@ export default function MyhomePage() {
   const handleShareKakao = () => {
     if (!invite) return;
     const url = withInviteUtm(invite.inviteUrl);
-    if (!shareInviteToKakao(url)) void copyInviteUrl(url);
+    if (shareInviteToKakao(url)) {
+      trackInviteShare('kakao');
+      return;
+    }
+    void copyInviteUrl(url);
   };
 
   useEffect(() => {
