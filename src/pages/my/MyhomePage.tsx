@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import MenuItem from '@/components/my/MenuItem';
+import FriendInviteCard from '@/components/my/FriendInviteCard';
 import kakaoIcon from '@/assets/myPage/kakaoIcon.svg';
 import tagIcon from '@/assets/myPage/tagIcon.svg';
 import ChevronRightIcon from '@/components/icons/ChevronRightIcon';
@@ -42,7 +43,11 @@ export function MyProfileSection({ nickname, profileImageUrl }: MyProfileSection
           <div className="w-[60px] h-[60px] rounded-full border-[1.7px] border-[#E6E7E9] shrink-0">
             <div className="w-full h-full rounded-full bg-[#F2F3F5] flex items-center justify-center overflow-hidden">
               {profileImageUrl ? (
-                <img src={profileImageUrl} alt="프로필 이미지" className="w-full h-full object-cover" />
+                <img
+                  src={profileImageUrl}
+                  alt="프로필 이미지"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <ProfilePlaceholderIcon size={28} />
               )}
@@ -88,7 +93,15 @@ export default function MyhomePage() {
     >
       <section>
         <SectionLabel>프로필</SectionLabel>
-        <MyProfileSection nickname={me?.nickname || '사용자'} profileImageUrl={me?.profileImageUrl ?? null} />
+        <MyProfileSection
+          nickname={me?.nickname || '사용자'}
+          profileImageUrl={me?.profileImageUrl ?? null}
+        />
+      </section>
+
+      <section>
+        <SectionLabel>친구 초대</SectionLabel>
+        <FriendInviteCard />
       </section>
 
       <section>
@@ -108,11 +121,10 @@ export default function MyhomePage() {
             onClick={() => window.open(KAKAO_CHANNEL_URL, '_blank', 'noopener,noreferrer')}
             rightIcon={<img src={kakaoIcon} alt="" className="w-[22px] h-[22px]" />}
           />
+          <MenuItem label="서비스 이용약관" onClick={() => navigate('/my/service')} />
           <MenuItem
-            label="서비스 이용약관" onClick={() => navigate('/my/service')}
-          />
-          <MenuItem
-            label="개인정보 처리방침" onClick={() => navigate('/my/privacy')}
+            label="개인정보 처리방침"
+            onClick={() => navigate('/my/privacy')}
             dividerClassName=""
           />
         </Card>
