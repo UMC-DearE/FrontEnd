@@ -8,21 +8,25 @@ import { markTutorialSeen } from '@/utils/tutorialSeen';
 export function useCompleteTutorial() {
   const queryClient = useQueryClient();
 
-  const setTutorialDoneAt = (tutorialDoneAt: string | null) =>
+  const isCurrentUser = (userId: number) =>
+    queryClient.getQueryData<UserProfile>(meQueryKey)?.userId === userId;
+
+  const setTutorialDoneAt = (userId: number, tutorialDoneAt: string | null) =>
     queryClient.setQueryData<UserProfile>(meQueryKey, (prev) =>
-      prev ? { ...prev, tutorialDoneAt } : prev
+      prev?.userId === userId ? { ...prev, tutorialDoneAt } : prev
     );
 
   return useMutation({
-    mutationFn: () => updateMe({ tutorialDone: true }),
-    retry: 2,
-    onMutate: async () => {
-      const me = queryClient.getQueryData<UserProfile>(meQueryKey);
-      if (me) markTutorialSeen(me.userId);
-
-      await queryClient.cancelQueries({ queryKey: meQueryKey });
-      setTutorialDoneAt(new Date().toISOString());
+    mutationFn: async (userId: number) => {
+      if (!isCurrentUser(userId)) throw new Error('Tutorial account changed');
+      return updateMe({ tutorialDone: true });
     },
-    onSuccess: (updated) => setTutorialDoneAt(updated.tutorialDoneAt),
+    retry: 2,
+    onMutate: async (userId) => {
+      markTutorialSeen(userId);
+      await queryClient.cancelQueries({ queryKey: meQueryKey });
+      setTutorialDoneAt(userId, new Date().toISOString());
+    },
+    onSuccess: (updated, userId) => setTutorialDoneAt(userId, updated.tutorialDoneAt),
   });
 }

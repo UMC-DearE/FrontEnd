@@ -140,10 +140,13 @@ export default function HomePage() {
   const completeInviteGuideMutation = useCompleteInviteGuide();
 
   const { data: me, isLoading: isMeLoading } = useMeQuery();
-  const completeTutorialMutation = useCompleteTutorial();
+  const { mutate: completeTutorial } = useCompleteTutorial();
 
-  const tutorialOpen = me?.tutorialDoneAt === null && !hasSeenTutorial(me.userId) && !openSheet;
-  const isTutorialFirst = isMeLoading || tutorialOpen;
+  const isTutorialUnsaved = me?.tutorialDoneAt === null;
+  const isTutorialSeen = !!me && hasSeenTutorial(me.userId);
+  const isTutorialPending = isTutorialUnsaved && !isTutorialSeen;
+  const tutorialOpen = isTutorialPending && !openSheet;
+  const isTutorialFirst = isMeLoading || isTutorialPending;
 
   // 초대받은 신규 가입자: 홈 진입 즉시 환영 시트
   const showInviteWelcome =
@@ -152,7 +155,8 @@ export default function HomePage() {
     (invitedSignup || !!home?.setting.showDecorationUnlockGuide);
 
   // 초대한 기존 가입자: 홈 꾸미기 진입 시 해제 안내 시트
-  const showInviterUnlock = !inviteGuideDismissed && inviterGuideOpen;
+  const showInviterUnlock =
+    !isTutorialFirst && !showInviteWelcome && !inviteGuideDismissed && inviterGuideOpen;
 
   const closeInviteGuide = () => {
     if (!inviteGuideConsumed.current) {
@@ -169,14 +173,24 @@ export default function HomePage() {
     navigate('.', { replace: true, state: null });
   }, [showInviteWelcome, navigate]);
 
+  const meId = me?.userId;
+  const shouldResendTutorial = isTutorialUnsaved && isTutorialSeen;
+
+  useEffect(() => {
+    if (meId === undefined || !shouldResendTutorial) return;
+    completeTutorial(meId);
+  }, [meId, shouldResendTutorial, completeTutorial]);
+
   const handleTutorialComplete = () => {
+    if (meId === undefined) return;
     trackTutorialComplete();
-    completeTutorialMutation.mutate();
+    completeTutorial(meId);
   };
 
   const handleTutorialSkip = (step: number) => {
+    if (meId === undefined) return;
     trackTutorialSkip(step);
-    completeTutorialMutation.mutate();
+    completeTutorial(meId);
   };
 
   const containerRef = useRef<HTMLDivElement | null>(null);

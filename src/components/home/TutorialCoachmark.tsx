@@ -42,8 +42,15 @@ const STEPS = {
 
 const APP_MAX_WIDTH = 440;
 const TOOLTIP_WIDTH = 272;
+const TOOLTIP_HEIGHT = 172;
+const SCREEN_MARGIN = 8;
 const TARGET_PADDING = 6;
 const TOOLTIP_GAP = 14;
+
+function clampToScreen(offset: number) {
+  const max = window.innerHeight - TOOLTIP_HEIGHT - SCREEN_MARGIN;
+  return Math.max(SCREEN_MARGIN, Math.min(offset, max));
+}
 
 function getSpotlightRect(step: TutorialStep, rect: DOMRect): TargetRect {
   if (step === 3) {
@@ -88,6 +95,9 @@ export default function TutorialCoachmark({ onComplete, onSkip }: TutorialCoachm
       setTargetRect(getSpotlightRect(step, element.getBoundingClientRect()));
     };
 
+    document
+      .querySelector(`[data-tutorial-target="${STEPS[step].target}"]`)
+      ?.scrollIntoView({ block: 'center' });
     updateTargetRect();
 
     window.addEventListener('resize', updateTargetRect);
@@ -117,11 +127,11 @@ export default function TutorialCoachmark({ onComplete, onSkip }: TutorialCoachm
   const tooltipStyle: CSSProperties | undefined = targetRect
     ? step === 2
       ? {
-          top: targetRect.top + targetRect.height + TOOLTIP_GAP,
+          top: clampToScreen(targetRect.top + targetRect.height + TOOLTIP_GAP),
           left: targetRect.left + TARGET_PADDING,
         }
       : {
-          bottom: window.innerHeight - targetRect.top + TOOLTIP_GAP,
+          bottom: clampToScreen(window.innerHeight - targetRect.top + TOOLTIP_GAP),
           left:
             step === 1
               ? targetRect.left + targetRect.width - TARGET_PADDING - TOOLTIP_WIDTH
