@@ -1,13 +1,13 @@
 // 초대 링크 복사
 
 import { useInviteLink } from '@/hooks/queries/useInviteLink';
-import { buildInviteShareText } from '@/constants/invite';
-import { copyToClipboard } from '@/utils/clipboard';
+import { useCopyInviteUrl } from '@/hooks/useCopyInviteUrl';
 import useToast from '@/hooks/useToast';
 
 // 초대 시트가 열려 있는지
 export function useInviteLinkCopy(enabled: boolean) {
   const toast = useToast();
+  const copyInviteUrl = useCopyInviteUrl();
   const { data: inviteLink, refetch: refetchInviteLink } = useInviteLink(enabled);
 
   return async () => {
@@ -19,7 +19,6 @@ export function useInviteLinkCopy(enabled: boolean) {
       return;
     }
 
-    const copied = await copyToClipboard(buildInviteShareText(url));
-    toast.show(copied ? '초대 링크를 복사했어요' : '초대 링크 복사에 실패했어요');
+    await copyInviteUrl(url);
   };
 }

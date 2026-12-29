@@ -5,12 +5,14 @@ interface FriendInviteCardProps {
   inviteUrl?: string;
   joinedCount?: number;
   isError?: boolean;
+  onCopy: () => void;
 }
 
 export default function FriendInviteCard({
   inviteUrl,
   joinedCount = 0,
   isError = false,
+  onCopy,
 }: FriendInviteCardProps) {
   const displayUrl = inviteUrl?.replace(/^https?:\/\//, '');
   const emptyText = isError ? '초대 링크를 불러오지 못했어요' : '초대 링크를 준비하고 있어요';
@@ -31,6 +33,7 @@ export default function FriendInviteCard({
         <button
           type="button"
           disabled={!inviteUrl}
+          onClick={onCopy}
           className="shrink-0 cursor-pointer font-bold text-[#FF5F2F] disabled:cursor-default disabled:opacity-40"
         >
           복사

@@ -15,6 +15,8 @@ import { useAuthStore } from '@/stores/authStore';
 
 import { useMeQuery } from '@/hooks/queries/useMeQuery';
 import { useMyInvite } from '@/hooks/queries/useMyInvite';
+import { useCopyInviteUrl } from '@/hooks/useCopyInviteUrl';
+import { withInviteUtm } from '@/utils/inviteUrl';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_DIxexnX';
 
@@ -74,6 +76,12 @@ export default function MyhomePage() {
 
   const { data: me, isError: isMeError } = useMeQuery();
   const { data: invite, isError: isInviteError } = useMyInvite();
+  const copyInviteUrl = useCopyInviteUrl();
+
+  const handleCopyInvite = () => {
+    if (!invite) return;
+    void copyInviteUrl(withInviteUtm(invite.inviteUrl));
+  };
 
   useEffect(() => {
     if (isMeError) {
@@ -107,6 +115,7 @@ export default function MyhomePage() {
           inviteUrl={invite?.inviteUrl}
           joinedCount={invite?.joinedCount}
           isError={isInviteError}
+          onCopy={handleCopyInvite}
         />
       </section>
 
