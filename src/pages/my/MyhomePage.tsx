@@ -14,6 +14,7 @@ import type { MyProfileSectionProps } from '@/components/my/types';
 import { useAuthStore } from '@/stores/authStore';
 
 import { useMeQuery } from '@/hooks/queries/useMeQuery';
+import { useMyInvite } from '@/hooks/queries/useMyInvite';
 
 const KAKAO_CHANNEL_URL = 'https://pf.kakao.com/_DIxexnX';
 
@@ -72,6 +73,7 @@ export default function MyhomePage() {
   const navigate = useNavigate();
 
   const { data: me, isError: isMeError } = useMeQuery();
+  const { data: invite, isError: isInviteError } = useMyInvite();
 
   useEffect(() => {
     if (isMeError) {
@@ -101,7 +103,11 @@ export default function MyhomePage() {
 
       <section>
         <SectionLabel>친구 초대</SectionLabel>
-        <FriendInviteCard />
+        <FriendInviteCard
+          inviteUrl={invite?.inviteUrl}
+          joinedCount={invite?.joinedCount}
+          isError={isInviteError}
+        />
       </section>
 
       <section>

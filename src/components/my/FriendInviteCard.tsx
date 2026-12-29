@@ -4,10 +4,16 @@ import kakaoTalkIcon from '@/assets/myPage/kakaoTalkIcon.svg';
 interface FriendInviteCardProps {
   inviteUrl?: string;
   joinedCount?: number;
+  isError?: boolean;
 }
 
-export default function FriendInviteCard({ inviteUrl, joinedCount = 0 }: FriendInviteCardProps) {
+export default function FriendInviteCard({
+  inviteUrl,
+  joinedCount = 0,
+  isError = false,
+}: FriendInviteCardProps) {
   const displayUrl = inviteUrl?.replace(/^https?:\/\//, '');
+  const emptyText = isError ? '초대 링크를 불러오지 못했어요' : '초대 링크를 준비하고 있어요';
 
   return (
     <div className="flex w-full flex-col gap-[12px] rounded-[12px] bg-white px-[16px] pt-[20px] pb-[16px] leading-[1.4] tracking-[-0.02em]">
@@ -20,7 +26,7 @@ export default function FriendInviteCard({ inviteUrl, joinedCount = 0 }: FriendI
 
       <div className="flex items-center justify-between gap-[12px] rounded-[10px] bg-[#F7F8F9] px-[14px] py-[12px] text-[14px]">
         <p className="min-w-0 flex-1 truncate font-medium text-[#585A5F]">
-          {displayUrl ?? '초대 링크를 준비하고 있어요'}
+          {displayUrl ?? emptyText}
         </p>
         <button
           type="button"
