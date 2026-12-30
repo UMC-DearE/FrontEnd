@@ -90,3 +90,19 @@ export function trackReportGenerated(isFirstReport: boolean) {
 export function trackHomeStickerAttach(stickerCount: number) {
   trackEvent('home_sticker_attach', { sticker_count: stickerCount });
 }
+
+export function trackTutorialBegin() {
+  trackEvent('tutorial_begin', {});
+}
+
+export function trackTutorialStep(step: number) {
+  trackEvent('tutorial_step', { step });
+}
+
+export function trackTutorialComplete() {
+  trackEvent('tutorial_complete', {});
+}
+
+export function trackTutorialSkip(step: number) {
+  trackEvent('tutorial_skip', { step });
+}

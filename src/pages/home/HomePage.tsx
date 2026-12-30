@@ -28,7 +28,11 @@ import PwaRecommendSheet from '@/components/pwa/PwaRecommendSheet';
 import { useInviteLinkCopy } from '@/hooks/useInviteLinkCopy';
 import { useMyMembership } from '@/hooks/queries/useMyMembership';
 import { useCompleteInviteGuide } from '@/hooks/mutations/useCompleteInviteGuide';
-import { trackHomeStickerAttach } from '@/utils/ga';
+import { useMeQuery } from '@/hooks/queries/useMeQuery';
+import { useCompleteTutorial } from '@/hooks/mutations/useCompleteTutorial';
+import { trackHomeStickerAttach, trackTutorialComplete, trackTutorialSkip } from '@/utils/ga';
+import { hasSeenTutorial } from '@/utils/tutorialSeen';
+import TutorialCoachmark from '@/components/home/TutorialCoachmark';
 
 const loadImageSize = (src: string) =>
   new Promise<{ w: number; h: number }>((resolve, reject) => {
@@ -135,12 +139,24 @@ export default function HomePage() {
   const inviteGuideConsumed = useRef(false);
   const completeInviteGuideMutation = useCompleteInviteGuide();
 
+  const { data: me, isLoading: isMeLoading } = useMeQuery();
+  const { mutate: completeTutorial } = useCompleteTutorial();
+
+  const isTutorialUnsaved = me?.tutorialDoneAt === null;
+  const isTutorialSeen = !!me && hasSeenTutorial(me.userId);
+  const isTutorialPending = isTutorialUnsaved && !isTutorialSeen;
+  const tutorialOpen = isTutorialPending && !openSheet;
+  const isTutorialFirst = isMeLoading || isTutorialPending;
+
   // 초대받은 신규 가입자: 홈 진입 즉시 환영 시트
   const showInviteWelcome =
-    !inviteGuideDismissed && (invitedSignup || !!home?.setting.showDecorationUnlockGuide);
+    !isTutorialFirst &&
+    !inviteGuideDismissed &&
+    (invitedSignup || !!home?.setting.showDecorationUnlockGuide);
 
   // 초대한 기존 가입자: 홈 꾸미기 진입 시 해제 안내 시트
-  const showInviterUnlock = !inviteGuideDismissed && inviterGuideOpen;
+  const showInviterUnlock =
+    !isTutorialFirst && !showInviteWelcome && !inviteGuideDismissed && inviterGuideOpen;
 
   const closeInviteGuide = () => {
     if (!inviteGuideConsumed.current) {
@@ -156,6 +172,26 @@ export default function HomePage() {
     // 새로고침, 뒤로가기로 다시 뜨지 않도록 라우터 state 소비 후 제거
     navigate('.', { replace: true, state: null });
   }, [showInviteWelcome, navigate]);
+
+  const meId = me?.userId;
+  const shouldResendTutorial = isTutorialUnsaved && isTutorialSeen;
+
+  useEffect(() => {
+    if (meId === undefined || !shouldResendTutorial) return;
+    completeTutorial(meId);
+  }, [meId, shouldResendTutorial, completeTutorial]);
+
+  const handleTutorialComplete = () => {
+    if (meId === undefined) return;
+    trackTutorialComplete();
+    completeTutorial(meId);
+  };
+
+  const handleTutorialSkip = (step: number) => {
+    if (meId === undefined) return;
+    trackTutorialSkip(step);
+    completeTutorial(meId);
+  };
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   // 스티커 이동 범위 제한
@@ -612,8 +648,14 @@ export default function HomePage() {
           <AddLetterButton />
         </div>
       )}
-      {showPwaSheet && !showInviteWelcome && !showInviterUnlock && !openSheet && (
-        <PwaRecommendSheet onClose={handleClosePwaSheet} />
+      {showPwaSheet &&
+        !isTutorialFirst &&
+        !showInviteWelcome &&
+        !showInviterUnlock &&
+        !openSheet && <PwaRecommendSheet onClose={handleClosePwaSheet} />}
+
+      {tutorialOpen && (
+        <TutorialCoachmark onComplete={handleTutorialComplete} onSkip={handleTutorialSkip} />
       )}
     </div>
   );

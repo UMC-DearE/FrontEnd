@@ -18,8 +18,9 @@ export default function AddLetterButton({ onClick }: AddLetterButtonProps) {
   return (
     <button
       type="button"
+      data-tutorial-target="add-letter"
       onClick={handleClick}
-      className="flex h-[38px] w-[103px] items-start rounded-full bg-black shadow-[0_3px_6px_0_rgba(0,0,0,0.12)] cursor-pointer"
+      className="flex h-[38px] w-[103px] cursor-pointer items-start rounded-full bg-black shadow-[0_3px_6px_0_rgba(0,0,0,0.12)]"
     >
       <div className="ml-[13px] mt-[7px] flex h-6 w-[84px] items-center gap-2">
         <p className="text-[14px] font-semibold leading-none text-white whitespace-nowrap">

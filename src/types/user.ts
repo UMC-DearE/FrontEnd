@@ -10,6 +10,8 @@ export interface UserProfile {
   membershipPlan: MembershipPlan;
   email: string | null;
   provider: Provider;
+  tutorialDoneAt: string | null;
+  letterCount: number;
 }
 
 export interface UpdateMeRequest {
@@ -17,6 +19,7 @@ export interface UpdateMeRequest {
   intro?: string;
   imageId?: number;
   resetProfileImage?: boolean;
+  tutorialDone?: boolean;
 }
 
 export interface UpdateMeResponse {
@@ -24,4 +27,5 @@ export interface UpdateMeResponse {
   nickname: string;
   intro: string | null;
   profileImageUrl: string | null;
+  tutorialDoneAt: string | null;
 }
