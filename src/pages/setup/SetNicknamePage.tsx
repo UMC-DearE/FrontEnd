@@ -7,6 +7,7 @@ import { postSignup } from '@/api/authSignup';
 import { useAuthStore } from '@/stores/authStore';
 import { clearPendingInviteCode, readPendingInviteCode } from '@/utils/inviteCode';
 import { trackInviteSignup, trackSignUp } from '@/utils/ga';
+import { getPostLoginPath, getLoginFailurePath } from '@/utils/trial';
 
 const NICKNAME_REGEX = /^[A-Za-z0-9가-힣ㄱ-ㅎㅏ-ㅣ ]+$/;
 
@@ -55,7 +56,6 @@ const SetNamePage = () => {
     if (!canProceed || submitting) return;
 
     if (termIds.length === 0) {
-      // console.warn("[Signup] termIds missing → redirect to /auth/terms");
       navigate('/auth/terms', { replace: true });
       return;
     }
@@ -75,10 +75,17 @@ const SetNamePage = () => {
       trackSignUp(invitedSignup ? 'invite' : 'organic');
       if (invitedSignup) trackInviteSignup();
 
-      navigate('/', { replace: true, state: invitedSignup ? { invitedSignup: true } : null });
+      const nextPath = getPostLoginPath();
+
+      navigate(nextPath, {
+        replace: true,
+        state: nextPath === '/' && invitedSignup ? { invitedSignup: true } : null,
+      });
     } catch (e) {
       console.error(e);
-      navigate('/login', { replace: true });
+
+      setAuthStatus('unauthenticated');
+      navigate(getLoginFailurePath(), { replace: true });
     } finally {
       setSubmitting(false);
     }

@@ -44,6 +44,14 @@ const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
+          // 비회원 체험
+          {
+            path: 'trial',
+            children: [
+              { index: true, element: <LetterCreatePage isTrialMode /> },
+              { path: 'detail', element: <CreateDetailPage isTrialMode /> },
+            ],
+          },
           { path: 'login', element: <LoginPage /> },
           { path: 'auth/oauth2/:provider/callback', element: <OAuthCallbackPage /> },
 

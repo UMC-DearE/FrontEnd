@@ -5,10 +5,13 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useStyleStore } from '@/stores/styleStores';
 import { getMyTheme, serverFontToClient } from '@/api/theme';
+import { useTrialStore } from '@/stores/trialStore';
 
 export default function RequireAuth() {
   const authStatus = useAuthStore((s) => s.authStatus);
   const location = useLocation();
+  const trialToken = useTrialStore((s) => s.trialToken);
+  const trialData = useTrialStore((s) => s.trialData);
 
   const setFont = useStyleStore((s) => s.setFont);
   const fontFetchedRef = useRef(false);
@@ -42,6 +45,10 @@ export default function RequireAuth() {
   }
 
   if (authStatus === 'unauthenticated') {
+    if (location.pathname === '/') {
+      return <Navigate to={trialToken && trialData ? '/trial/detail' : '/trial'} replace />;
+    }
+
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

@@ -10,7 +10,8 @@ export type HeaderPresetKey =
   | 'MY_STYLE'
   | 'LETTER_DETAIL'
   | 'EDIT_LETTER'
-  | 'LETTER_SELECT';
+  | 'LETTER_SELECT'
+  | 'TRIAL';
 
 export const ROUTE_META: Array<{
   match: (pathname: string) => boolean;
@@ -111,6 +112,21 @@ export const ROUTE_META: Array<{
     header: 'LETTER_DETAIL',
     title: '편지 상세',
     bg: 'gray',
+  },
+
+  // 비회원 편지 체험
+  {
+    match: (pathname) => pathname === '/trial',
+    header: 'TRIAL',
+    bg: 'white',
+  },
+
+  // 비회원 편지 분석 결과
+  {
+    match: (pathname) => pathname === '/trial/detail',
+    header: 'CREATE_DETAIL',
+    bg: 'white',
+    hideHeader: true,
   },
 
   // 리포트
