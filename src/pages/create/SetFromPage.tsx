@@ -19,6 +19,7 @@ type SetFromPageState =
       selectedFromDraft?: CreateFrom;
       date?: string;
       unknownDate?: boolean;
+      returnTo?: '/create/detail' | '/trial/detail';
     })
   | {
       mode: 'edit';
@@ -59,7 +60,10 @@ export default function SetFromPage() {
       return;
     }
 
-    navigate('/create/detail', {
+    const returnTo =
+      state && 'returnTo' in state ? (state.returnTo ?? '/create/detail') : '/create/detail';
+
+    navigate(returnTo, {
       replace: true,
       state: {
         ...(state ?? {}),
