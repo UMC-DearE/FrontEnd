@@ -11,7 +11,7 @@ interface FriendInviteCardProps {
 
 export default function FriendInviteCard({
   inviteUrl,
-  joinedCount = 0,
+  joinedCount,
   isError = false,
   onCopy,
   onShareKakao,
@@ -54,7 +54,9 @@ export default function FriendInviteCard({
 
       <div className="flex items-center justify-between text-[13px]">
         <p className="font-normal text-[#737478]">내 초대로 가입한 친구</p>
-        <p className="font-bold text-[#FF5F2F]">{joinedCount}명</p>
+        <p className="font-bold text-[#FF5F2F]">
+          {joinedCount === undefined ? '—' : `${joinedCount}명`}
+        </p>
       </div>
     </div>
   );
