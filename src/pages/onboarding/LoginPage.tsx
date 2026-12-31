@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import PageKeep from '@/components/onboarding/PageKeep';
@@ -8,6 +8,7 @@ import PageAnalyze from '@/components/onboarding/PageAnalyze';
 import { SocialLoginButton } from '@/components/common/SocialLoginButton';
 import { getOAuthAuthorizeUrl } from '@/api/auth';
 import type { CommonResponse } from '@/types/common';
+import { trackInviteLinkOpen } from '@/utils/ga';
 import {
   clearPendingInviteCode,
   readPendingInviteCode,
@@ -18,6 +19,11 @@ export default function LoginPage() {
   const [pageIdx, setPageIdx] = useState(0);
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const hasInviteCode = !!params.get('inviteCode')?.trim();
+
+  useEffect(() => {
+    if (hasInviteCode) trackInviteLinkOpen();
+  }, [hasInviteCode]);
 
   const startX = useRef<number | null>(null);
   const deltaX = useRef<number>(0);

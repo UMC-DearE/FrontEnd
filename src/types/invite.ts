@@ -5,3 +5,7 @@ export interface InviteLink {
   inviteCode: string;
   inviteUrl: string;
 }
+
+export interface MyInvite extends InviteLink {
+  joinedCount: number;
+}
